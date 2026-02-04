@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Mining IoT Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e6eef7 100%);
+            overflow-x: hidden;
+        }
+        
+        /* Enhanced Glassmorphism */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.07);
+        }
+        
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 12px 40px rgba(31, 38, 135, 0.12);
+        }
+        
+        /* Enhanced Gauge */
+        .gauge-container {
+            position: relative;
+            width: 140px;
+            height: 70px;
+            overflow: hidden;
+        }
+        .gauge-bg {
+            width: 140px;
+            height: 140px;
+            border: 12px solid rgba(241, 245, 249, 0.7);
+            border-radius: 50%;
+            position: absolute;
+        }
+        .gauge-fill {
+            width: 140px;
+            height: 140px;
+            border: 12px solid transparent;
+            border-radius: 50%;
+            position: absolute;
+            transform: rotate(45deg);
+            transition: transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        /* Animation classes */
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .fade-up {
+            animation: fadeUp 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .fade-down {
+            animation: fadeDown 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        
+        .fade-left {
+            animation: fadeLeft 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateX(30px);
+        }
+        
+        .fade-right {
+            animation: fadeRight 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        
+        /* Dashboard specific animations - KEEP BOUNCE */
+        .bounce-in {
+            animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+            opacity: 0;
+        }
+        
+        /* Smooth animations for other sections */
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeUp {
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeDown {
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeLeft {
+            to { 
+                opacity: 1; 
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes fadeRight {
+            to { 
+                opacity: 1; 
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes bounceIn {
+            0% { 
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+            70% { 
+                transform: scale(0.9);
+            }
+            100% { 
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        /* Page transition */
+        .page-enter {
+            animation: pageEnter 0.6s ease-out forwards;
+        }
+        
+        @keyframes pageEnter {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Progress bar animation */
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #3B82F6 0%, #60A5FA 100%);
+            width: 0%;
+            transition: width 1.2s ease-in-out;
+        }
+        
+        /* Chart bars animation */
+        .chart-bar {
+            transform-origin: bottom;
+            transform: scaleY(0);
+            animation: growBar 1.5s ease-out forwards;
+        }
+        
+        @keyframes growBar {
+            to { transform: scaleY(1); }
+        }
+        
+        /* Live time pulsing effect */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .live-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #e2e8f0;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #3b82f6;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        
+        /* Worker markers for map */
+        .worker-marker {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #3b82f6;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+        
+        .worker-marker.safe { 
+            background: #10b981; 
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.3); 
+        }
+        .worker-marker.warning { 
+            background: #f59e0b; 
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.3); 
+        }
+        .worker-marker.danger { 
+            background: #ef4444; 
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); 
+        }
+        
+        /* WhatsApp/Audacity Style Voice Wave */
+        .voice-wave-container {
+            position: relative;
+            width: 100%;
+            height: 60px;
+            overflow: hidden;
+            background: rgba(59, 130, 246, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(59, 130, 246, 0.1);
+        }
+        
+        .voice-wave {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 10px;
+        }
+        
+        .wave-bar {
+            flex: 1;
+            height: 100%;
+            margin: 0 1px;
+            background: linear-gradient(to top, #3b82f6, #60a5fa);
+            border-radius: 2px 2px 0 0;
+            transform-origin: bottom;
+            animation: waveBar 1.5s ease-in-out infinite;
+            opacity: 0.7;
+        }
+        
+        .wave-bar:nth-child(odd) {
+            background: linear-gradient(to top, #2563eb, #3b82f6);
+            animation-delay: 0.2s;
+        }
+        
+        @keyframes waveBar {
+            0%, 100% { 
+                transform: scaleY(0.3);
+                opacity: 0.5;
+            }
+            50% { 
+                transform: scaleY(1);
+                opacity: 1;
+            }
+        }
+        
+        /* Voice Controls */
+        .voice-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        
+        .voice-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            outline: none;
+            font-size: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .voice-btn.record {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        
+        .voice-btn.record.active {
+            animation: recordingPulse 1.5s infinite;
+        }
+        
+        .voice-btn.stop {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+            display: none;
+        }
+        
+        .voice-btn.send {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .voice-btn.play {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+        
+        .voice-btn.pause {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+        
+        .voice-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .voice-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+        
+        .voice-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Recording Animation */
+        @keyframes recordingPulse {
+            0%, 100% { 
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+            50% { 
+                box-shadow: 0 0 0 12px rgba(239, 68, 68, 0);
+            }
+        }
+        
+        /* Voice Message Bubbles */
+        .voice-message-bubble {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 24px;
+            padding: 16px;
+            margin: 12px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .voice-message-bubble.received {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.2);
+            margin-left: auto;
+        }
+        
+        /* Voice Message Info */
+        .voice-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+        
+        .voice-duration {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        /* Connected Users */
+        .connected-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .connected-user:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .user-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+        
+        .user-status.talking {
+            background: #3b82f6;
+            animation: pulse 1s infinite;
+        }
+        
+        /* Crack lines */
+        .crack-line {
+            position: absolute;
+            background: rgba(239, 68, 68, 0.4);
+            border-radius: 2px;
+            transform-origin: 0 0;
+        }
+        
+        /* Map grid */
+        .map-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        
+        /* Status badges */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-safe {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+        
+        .status-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+        
+        .status-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .hero-section {
+                height: 400px !important;
+            }
+            
+            .gauge-container {
+                width: 100px;
+                height: 50px;
+            }
+            
+            .gauge-bg, .gauge-fill {
+                width: 100px;
+                height: 100px;
+                border-width: 8px;
+            }
+        }
+        
+        /* Section transitions */
+        .section {
+            display: none;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        
+        .section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+            animation: pageEnter 0.6s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-6 lg:p-10">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header with live time -->
+        <header class="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4 fade-in">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-[#3B82F6] to-[#1D4ED8] rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg relative bounce-in">
+                    <i class="fas fa-hard-hat text-base"></i>
+                    <i class="fas fa-wifi absolute -bottom-0.5 -right-0.5 text-[8px] bg-white text-blue-600 rounded-full p-0.5 border border-blue-100"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 bounce-in">IoT Dashboard</h2>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 fade-in">
+                        <i class="fas fa-clock text-blue-500"></i>
+                        <span id="live-time" class="live-pulse">Loading...</span>
+                        <span class="text-xs px-2 py-1 bg-blue-50 text-blue-600 rounded-full font-medium">LIVE</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="hidden md:flex bg-white/60 p-1.5 rounded-2xl border border-slate-200/60 shadow-sm fade-left">
+                <button class="nav-btn px-6 py-2.5 text-sm font-semibold bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-600 rounded-xl shadow-sm border border-blue-100 hover:shadow-md transition-all duration-200" data-section="dashboard">Dashboard</button>
+                <button class="nav-btn px-6 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-xl transition-all duration-200" data-section="sensors">Sensors</button>
+                <button class="nav-btn px-6 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-xl transition-all duration-200" data-section="location">Location</button>
+                <button class="nav-btn px-6 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-xl transition-all duration-200" data-section="communication">Communication</button>
+                <button class="nav-btn px-6 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-xl transition-all duration-200" data-section="cracks">Cracks</button>
+                <button class="nav-btn px-6 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-xl transition-all duration-200" data-section="settings">Settings</button>
+            </nav>
+
+            <div class="flex items-center gap-4 fade-right">
+                <div class="text-right hidden md:block">
+                    <div class="text-sm text-slate-500">Connection Status</div>
+                    <div class="flex items-center gap-2">
+                        <div id="connection-status" class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                        <span id="ip-address" class="font-mono text-sm text-slate-700">192.168.1.100</span>
+                    </div>
+                </div>
+                <div class="text-right hidden md:block">
+                    <div class="text-sm text-slate-500">Network Latency</div>
+                    <div id="network-latency" class="font-semibold text-slate-800">32ms</div>
+                </div>
+                <div class="relative group">
+                    <div class="w-12 h-12 bg-gradient-to-r from-slate-200 to-slate-300 rounded-full border-2 border-white shadow-sm overflow-hidden transition-transform duration-300 group-hover:scale-105">
+                        <img src="https://i.pravatar.cc/150?img=12" alt="Admin" class="w-full h-full object-cover">
+                    </div>
+                    <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
+                        <i class="fas fa-check text-white text-xs"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Sections -->
+        <main>
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="grid grid-cols-12 gap-6">
+                    <!-- Hero Section -->
+                    <div class="col-span-12 lg:col-span-4 hero-section bg-gradient-to-br from-[#60A5FA] to-[#3B82F6] rounded-[40px] p-8 md:p-10 text-white relative overflow-hidden h-[500px] shadow-2xl shadow-blue-200/50 bounce-in">
+                        <div class="relative z-10 h-full flex flex-col">
+                            <h1 class="text-4xl md:text-5xl font-semibold leading-tight mb-4 bounce-in" style="animation-delay: 0.4s">Smart Mining <br/> IOT - Helmet </h1>
+                            <p class="text-blue-100 text-lg mb-8 bounce-in" style="animation-delay: 0.6s">Real-time <br/> monitoring </p>
+                        </div>
+                        
+                        <!-- Mining Visualization -->
+                        <div class="absolute bottom-0 right-0 left-0 h-3/4 flex justify-center items-end p-4">
+                            <div class="w-48 h-64 bg-gradient-to-t from-yellow-400 to-yellow-300 rounded-t-2xl shadow-2xl mr-[-20px] z-20 border-r-4 border-yellow-500 transition-transform duration-700 hover:translateY(-10px) chart-bar" style="animation-delay: 1s"></div>
+                            <div class="w-48 h-80 bg-gradient-to-t from-blue-400 to-blue-300 rounded-t-2xl shadow-2xl z-10 border-l-4 border-blue-300/90 transition-transform duration-700 hover:translateY(-15px) chart-bar" style="animation-delay: 1.2s"></div>
+                        </div>
+                        
+                        <!-- Floating elements -->
+                        <div class="absolute top-10 right-10 w-8 h-8 bg-white/20 rounded-full backdrop-blur-sm bounce-in" style="animation-delay: 1.4s"></div>
+                        <div class="absolute bottom-20 left-10 w-6 h-6 bg-white/10 rounded-full backdrop-blur-sm bounce-in" style="animation-delay: 1.6s"></div>
+                    </div>
+
+                    <!-- Metrics Section -->
+                    <div class="col-span-12 lg:col-span-8 flex flex-col gap-6">
+                        <!-- Top Metrics -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Worker Health Card -->
+                            <div class="glass-card rounded-[32px] p-8 flex justify-between relative overflow-hidden bounce-in hover:scale-[1.02] transition-all duration-500" style="animation-delay: 0.3s">
+                                <div>
+                                    <h3 class="text-slate-500 font-medium text-lg mb-6">Worker Health</h3>
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="text-blue-500 font-bold text-sm">▲ 92% Safe</span>
+                                        <span class="text-slate-400 text-xs">11/12 workers</span>
+                                    </div>
+                                    <div class="text-6xl font-bold text-slate-800 bounce-in" style="animation-delay: 0.5s" id="safe-percentage">92%</div>
+                                    <p class="text-slate-400 text-sm mt-2 bounce-in" style="animation-delay: 0.7s">Optimal health conditions</p>
+                                </div>
+                                <div class="gauge-container mt-auto">
+                                    <div class="gauge-bg"></div>
+                                    <div class="gauge-fill border-t-[#3B82F6] border-l-[#3B82F6]" style="transform: rotate(110deg);"></div>
+                                    <div class="absolute right-0 top-1/2 w-4 h-4 bg-blue-500 rounded-full border-4 border-white shadow-sm bounce-in" style="animation-delay: 0.8s"></div>
+                                </div>
+                                <button class="absolute top-8 right-8 text-slate-300 hover:text-blue-500 transition-colors duration-300 bounce-in" style="animation-delay: 0.9s">
+                                    <i class="fas fa-heartbeat"></i>
+                                </button>
+                            </div>
+
+                            <!-- Gas Level Card -->
+                            <div class="glass-card rounded-[32px] p-8 flex justify-between relative overflow-hidden bounce-in hover:scale-[1.02] transition-all duration-500" style="animation-delay: 0.4s">
+                                <div>
+                                    <h3 class="text-slate-500 font-medium text-lg mb-6">Gas Safety</h3>
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="text-orange-500 font-bold text-sm">▼ Safe Levels</span>
+                                        <span class="text-slate-400 text-xs">CH₄: 450ppm</span>
+                                    </div>
+                                    <div class="text-6xl font-bold text-slate-800 bounce-in" style="animation-delay: 0.6s" id="gas-level">450</div>
+                                    <p class="text-slate-400 text-sm mt-2 bounce-in" style="animation-delay: 0.8s">Methane concentration</p>
+                                </div>
+                                <div class="gauge-container mt-auto">
+                                    <div class="gauge-bg"></div>
+                                    <div class="gauge-fill border-t-[#F59E0B] border-l-[#F59E0B]" style="transform: rotate(60deg);"></div>
+                                    <div class="absolute right-2 top-1/4 w-4 h-4 bg-orange-500 rounded-full border-4 border-white shadow-sm bounce-in" style="animation-delay: 0.9s"></div>
+                                </div>
+                                <button class="absolute top-8 right-8 text-slate-300 hover:text-orange-500 transition-colors duration-300 bounce-in" style="animation-delay: 1s">
+                                    <i class="fas fa-smog"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Sensor Distribution Chart -->
+                        <div class="glass-card rounded-[32px] p-8 flex-1 relative overflow-hidden bounce-in" style="animation-delay: 0.5s">
+                            <div class="flex flex-col md:flex-row justify-between items-start mb-8 md:mb-12 gap-4">
+                                <div>
+                                    <h3 class="text-2xl font-semibold text-slate-800 bounce-in" style="animation-delay: 0.7s">System Overview</h3>
+                                    <p class="text-slate-500 text-sm mt-1 bounce-in" style="animation-delay: 0.8s">Real-time environmental monitoring</p>
+                                </div>
+                                <div class="flex gap-6 text-sm bounce-in" style="animation-delay: 0.9s">
+                                    <span class="flex items-center gap-2 text-slate-700 font-medium"><div class="w-3 h-3 bg-[#3B82F6] rounded-sm"></div> Temperature</span>
+                                    <span class="flex items-center gap-2 text-slate-700 font-medium"><div class="w-3 h-3 bg-[#F59E0B] rounded-sm"></div> Oxygen</span>
+                                </div>
+                                <button class="text-slate-300 hover:text-blue-500 transition-colors duration-300 bounce-in" style="animation-delay: 1s">
+                                    <i class="fas fa-expand-alt"></i>
+                                </button>
+                            </div>
+
+                            <!-- Chart Visualization -->
+                            <div class="flex justify-around items-end h-56 relative border-b border-slate-100 pb-2">
+                                <div class="absolute left-0 h-full flex flex-col justify-between py-2 text-[10px] text-slate-300 bounce-in" style="animation-delay: 1.1s">
+                                <span>—</span><span>—</span><span>—</span><span>—</span><span>—</span><span>—</span><span>—</span>
+                                </div>
+                                <div class="absolute right-0 h-full flex flex-col justify-between py-2 text-[10px] text-slate-300 bounce-in" style="animation-delay: 1.2s">
+                                    <span>—</span><span>—</span><span>—</span><span>—</span><span>—</span><span>—</span><span>—</span>
+                                </div>
+
+                                <!-- Temperature Bar -->
+                                <div class="group relative w-1/4 flex flex-col items-center cursor-pointer">
+                                    <span class="text-5xl font-bold mb-4 transition-all duration-300 group-hover:text-blue-600 bounce-in" style="animation-delay: 1.3s" id="temp-value">24°</span>
+                                    <div class="w-3/4 bg-gradient-to-t from-blue-50 to-[#3B82F6] rounded-t-lg h-32 flex flex-col items-center justify-end pb-4 chart-bar" style="animation-delay: 1.4s">
+                                        <span class="bg-blue-600/90 backdrop-blur-md text-[10px] text-white px-3 py-1 rounded-full transition-all duration-300 group-hover:scale-110">Optimal</span>
+                                    </div>
+                                    <div class="mt-2 text-sm font-medium text-slate-600 bounce-in" style="animation-delay: 1.5s">Temperature</div>
+                                </div>
+
+                                <!-- Oxygen Bar -->
+                                <div class="group relative w-1/4 flex flex-col items-center cursor-pointer">
+                                    <span class="text-5xl font-bold mb-4 transition-all duration-300 group-hover:text-orange-500 bounce-in" style="animation-delay: 1.6s" id="oxygen-value">21%</span>
+                                    <div class="w-3/4 bg-gradient-to-t from-orange-50 to-[#F59E0B] rounded-t-lg h-20 flex flex-col items-center justify-end pb-4 chart-bar" style="animation-delay: 1.7s">
+                                        <span class="bg-orange-500/90 backdrop-blur-md text-[10px] text-white px-3 py-1 rounded-full transition-all duration-300 group-hover:scale-110">Normal</span>
+                                    </div>
+                                    <div class="mt-2 text-sm font-medium text-slate-600 bounce-in" style="animation-delay: 1.8s">Oxygen Level</div>
+                                </div>
+
+                                <!-- Humidity Bar -->
+                                <div class="group relative w-1/4 flex flex-col items-center cursor-pointer">
+                                    <span class="text-5xl font-bold mb-4 transition-all duration-300 group-hover:text-cyan-600 bounce-in" style="animation-delay: 1.9s" id="humidity-value">65%</span>
+                                    <div class="w-3/4 bg-gradient-to-t from-cyan-50 to-[#06B6D4] rounded-t-lg h-28 flex flex-col items-center justify-end pb-4 chart-bar" style="animation-delay: 2s">
+                                        <span class="bg-cyan-600/90 backdrop-blur-md text-[10px] text-white px-3 py-1 rounded-full transition-all duration-300 group-hover:scale-110">Normal</span>
+                                    </div>
+                                    <div class="mt-2 text-sm font-medium text-slate-600 bounce-in" style="animation-delay: 2.1s">Humidity</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 flex flex-wrap gap-6 text-sm font-medium text-slate-500">
+                                <span class="flex items-center gap-2 transition-colors duration-300 hover:text-slate-800 cursor-pointer bounce-in" style="animation-delay: 2.2s">
+                                    <i class="fas fa-hard-hat text-blue-500"></i>
+                                    <span>Active Workers: <span id="active-workers">12</span></span>
+                                </span>
+                                <span class="flex items-center gap-2 transition-colors duration-300 hover:text-slate-800 cursor-pointer bounce-in" style="animation-delay: 2.3s">
+                                    <i class="fas fa-exclamation-triangle text-yellow-500"></i>
+                                    <span>Warnings: <span id="warning-count">1</span></span>
+                                </span>
+                                <span class="flex items-center gap-2 transition-colors duration-300 hover:text-slate-800 cursor-pointer bounce-in" style="animation-delay: 2.4s">
+                                    <i class="fas fa-shield-alt text-green-500"></i>
+                                    <span>Last Update: <span id="last-update">Just now</span></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Metrics -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+                    <div class="glass-card rounded-3xl p-6 bounce-in hover:scale-[1.02] transition-all duration-500" style="animation-delay: 0.6s">
+                        <div class="flex justify-between items-center mb-2">
+                            <p class="text-slate-500 text-sm">Air Quality Index</p>
+                            <span class="text-blue-600 font-medium">85%</span>
+                        </div>
+                        <div class="mt-4 h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="air-quality-bar" class="progress-bar h-full bg-gradient-to-r from-[#3B82F6] to-[#60A5FA]"></div>
+                        </div>
+                        <div class="mt-3 flex justify-between text-xs text-slate-400">
+                            <span>Poor</span>
+                            <span>Excellent</span>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card rounded-3xl p-6 bounce-in hover:scale-[1.02] transition-all duration-500" style="animation-delay: 0.7s">
+                        <p class="text-slate-500 text-sm">Worker Heart Rate</p>
+                        <div class="text-3xl font-bold mt-2 flex items-baseline bounce-in" style="animation-delay: 0.9s" id="bpm-value">
+                            72 
+                            <span class="text-xs font-normal opacity-50 ml-2">BPM</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-3">
+                            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                                <div class="bg-gradient-to-r from-green-400 to-emerald-500 h-full w-2/3"></div>
+                            </div>
+                            <span class="text-green-600 text-sm font-medium">Normal</span>
+                        </div>
+                        <p class="text-slate-400 text-xs mt-2">Average across all workers</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-3xl p-6 bounce-in hover:scale-[1.02] transition-all duration-500" style="animation-delay: 0.8s">
+                        <div class="flex justify-between items-center">
+                            <p class="text-slate-500 text-sm">Crack Detection</p>
+                            <span class="text-xs px-2 py-1 bg-blue-50 text-blue-600 rounded-full">Active</span>
+                        </div>
+                        <div class="text-3xl font-bold text-right mt-2 bounce-in" style="animation-delay: 1s" id="crack-count">5</div>
+                        <div class="mt-4 h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-[#3B82F6] via-[#60A5FA] to-blue-400 w-1/3"></div>
+                        </div>
+                        <p class="text-slate-400 text-xs mt-2 text-right">2 critical cracks detected</p>
+                    </div>
+                </div>
+                
+                <!-- Additional Mining Metrics -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-6">
+                    <div class="glass-card rounded-3xl p-6 bounce-in hover:scale-[1.02] transition-all duration-500">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-temperature-low text-blue-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-slate-500 text-sm">Mine Temperature</p>
+                                <div class="text-2xl font-bold text-slate-800" id="mine-temp">24.5°C</div>
+                            </div>
+                        </div>
+                        <div class="h-1 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-blue-500 w-3/4"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card rounded-3xl p-6 bounce-in hover:scale-[1.02] transition-all duration-500">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-wind text-green-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-slate-500 text-sm">Ventilation</p>
+                                <div class="text-2xl font-bold text-slate-800" id="airflow">2.4 m/s</div>
+                            </div>
+                        </div>
+                        <div class="h-1 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-green-500 w-1/2"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card rounded-3xl p-6 bounce-in hover:scale-[1.02] transition-all duration-500">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 bg-yellow-50 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-tachometer-alt text-yellow-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-slate-500 text-sm">Pressure</p>
+                                <div class="text-2xl font-bold text-slate-800" id="pressure">1013 hPa</div>
+                            </div>
+                        </div>
+                        <div class="h-1 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-yellow-500 w-4/5"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card rounded-3xl p-6 bounce-in hover:scale-[1.02] transition-all duration-500">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-exclamation-triangle text-red-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-slate-500 text-sm">CO Level</p>
+                                <div class="text-2xl font-bold text-slate-800" id="co-level">25 ppm</div>
+                            </div>
+                        </div>
+                        <div class="h-1 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-red-500 w-1/4"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sensors Section -->
+            <section id="sensors" class="section hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Temperature Card -->
+                    <div class="glass-card p-8 lg:col-span-2 rounded-[32px] fade-left">
+                        <h2 class="text-2xl font-semibold mb-6 text-slate-800 fade-up">Temperature Monitoring</h2>
+                        <div class="flex flex-col md:flex-row items-center justify-between">
+                            <div class="text-center mb-6 md:mb-0">
+                                <div class="text-6xl font-bold mb-2 text-slate-800 fade-up" id="detailed-temp">23.1</div>
+                                <div class="text-lg text-slate-500 fade-up">°C</div>
+                                <div class="text-sm text-green-500 mt-2 font-medium fade-up">Optimal Range</div>
+                            </div>
+                            
+                            <div class="gauge-container mb-6 md:mb-0 fade-up">
+                                <div class="gauge-bg"></div>
+                                <div class="gauge-fill border-t-red-500 border-l-red-500" style="transform: rotate(110deg);"></div>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="fade-up">
+                                    <div class="text-sm text-slate-500">Min</div>
+                                    <div class="font-bold text-slate-700">15°C</div>
+                                </div>
+                                <div class="fade-up" style="animation-delay: 0.1s">
+                                    <div class="text-sm text-slate-500">Current</div>
+                                    <div class="font-bold text-green-500">24°C</div>
+                                </div>
+                                <div class="fade-up" style="animation-delay: 0.2s">
+                                    <div class="text-sm text-slate-500">Max</div>
+                                    <div class="font-bold text-slate-700">35°C</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Humidity Card -->
+                    <div class="glass-card p-8 rounded-[32px] fade-right">
+                        <h2 class="text-2xl font-semibold mb-6 text-slate-800 fade-up">Humidity Level</h2>
+                        <div class="text-center">
+                            <div class="gauge-container mx-auto mb-4 fade-up">
+                                <div class="gauge-bg"></div>
+                                <div class="gauge-fill border-t-cyan-500 border-l-cyan-500" style="transform: rotate(140deg);"></div>
+                            </div>
+                            <div class="text-3xl font-bold mb-2 text-slate-800 fade-up" id="detailed-humidity">70%</div>
+                            <div class="text-sm text-slate-500 fade-up">Relative Humidity</div>
+                            <div class="grid grid-cols-3 gap-2 mt-4 text-sm">
+                                <div class="text-slate-400 fade-up" style="animation-delay: 0.1s">Dry</div>
+                                <div class="text-center text-green-500 font-medium fade-up" style="animation-delay: 0.2s">Optimal</div>
+                                <div class="text-right text-slate-400 fade-up" style="animation-delay: 0.3s">Wet</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gas Levels Card -->
+                    <div class="glass-card p-8 rounded-[32px] fade-left">
+                        <h2 class="text-2xl font-semibold mb-6 text-slate-800 fade-up">Gas Concentration</h2>
+                        <div class="space-y-4">
+                            <div class="fade-up">
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-sm text-slate-500">Methane (CH₄)</span>
+                                    <span class="text-sm font-bold text-slate-800" id="methane-value">410 ppm</span>
+                                </div>
+                                <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-green-500 w-3/4 progress-bar"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="fade-up" style="animation-delay: 0.1s">
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-sm text-slate-500">Carbon Monoxide</span>
+                                    <span class="text-sm font-bold text-slate-800" id="co-value">28 ppm</span>
+                                </div>
+                                <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-green-500 w-1/4 progress-bar"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="fade-up" style="animation-delay: 0.2s">
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-sm text-slate-500">Oxygen Level</span>
+                                    <span class="text-sm font-bold text-slate-800" id="oxygen-detailed">21.5%</span>
+                                </div>
+                                <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-green-500 w-4/5 progress-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Air Flow Card -->
+                    <div class="glass-card p-8 rounded-[32px] fade-right">
+                        <h2 class="text-2xl font-semibold mb-6 text-slate-800 fade-up">Air Flow Speed</h2>
+                        <div class="text-center">
+                            <i class="fas fa-wind text-4xl text-blue-500 mb-4 fade-up"></i>
+                            <div class="text-4xl font-bold mb-2 text-slate-800 fade-up" id="airflow-value">3.1</div>
+                            <div class="text-lg text-slate-500 mb-4 fade-up">m/s</div>
+                            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-blue-500 w-2/5 progress-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pressure Card -->
+                    <div class="glass-card p-8 rounded-[32px] fade-left">
+                        <h2 class="text-2xl font-semibold mb-6 text-slate-800 fade-up">Atmospheric Pressure</h2>
+                        <div class="text-center">
+                            <i class="fas fa-tachometer-alt text-4xl text-purple-500 mb-4 fade-up"></i>
+                            <div class="text-4xl font-bold mb-2 text-slate-800 fade-up" id="pressure-value">1015</div>
+                            <div class="text-lg text-slate-500 fade-up">hPa</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Location Section -->
+            <section id="location" class="section hidden">
+                <div class="glass-card p-8 rounded-[32px] fade-in">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-semibold text-slate-800 fade-up">Worker Location Tracking</h2>
+                        <div class="flex items-center gap-2 text-sm text-slate-600 fade-up" style="animation-delay: 0.2s">
+                            <i class="fas fa-satellite text-green-500"></i>
+                            <span>GPS NEO-6M Active</span>
+                        </div>
+                    </div>
+                    
+                    <div class="relative h-96 bg-gradient-to-br from-slate-50 to-white rounded-2xl mb-6 overflow-hidden border border-slate-200">
+                        <div class="map-grid"></div>
+                        
+                        <!-- Worker Markers -->
+                        <div class="worker-marker safe fade-up" style="top: 20%; left: 30%; animation-delay: 0.3s" data-worker="1"></div>
+                        <div class="worker-marker safe fade-up" style="top: 40%; left: 50%; animation-delay: 0.4s" data-worker="2"></div>
+                        <div class="worker-marker warning fade-up" style="top: 60%; left: 40%; animation-delay: 0.5s" data-worker="3"></div>
+                        <div class="worker-marker safe fade-up" style="top: 30%; left: 70%; animation-delay: 0.6s" data-worker="4"></div>
+                        <div class="worker-marker safe fade-up" style="top: 70%; left: 60%; animation-delay: 0.7s" data-worker="5"></div>
+                        
+                        <!-- Tunnel Walls -->
+                        <div class="absolute top-1/4 left-1/4 w-1/2 h-1/2 border-2 border-slate-300 rounded-lg fade-left" style="animation-delay: 0.8s"></div>
+                        <div class="absolute top-1/3 left-1/3 w-1/3 h-1/3 border-2 border-slate-400 rounded-lg fade-right" style="animation-delay: 0.9s"></div>
+                        
+                        <!-- Legend -->
+                        <div class="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm p-4 rounded-xl border border-slate-200 shadow-sm fade-up" style="animation-delay: 1s">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span class="text-sm font-medium text-slate-700">Safe (11)</span>
+                            </div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                <span class="text-sm font-medium text-slate-700">Warning (1)</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                <span class="text-sm font-medium text-slate-700">Danger (0)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white/60 p-4 rounded-xl border border-slate-100 fade-up" style="animation-delay: 0.3s">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-user-hard-hat text-blue-500"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800">Worker #003</div>
+                                    <div class="text-sm text-slate-500">John Doe</div>
+                                </div>
+                            </div>
+                            <div class="text-sm text-slate-500">Location: Sector B-12</div>
+                            <div class="text-sm text-slate-500">Last Update: <span class="text-green-500 font-medium">2 min ago</span></div>
+                        </div>
+                        
+                        <div class="bg-white/60 p-4 rounded-xl border border-slate-100 fade-up" style="animation-delay: 0.5s">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-8 h-8 bg-yellow-50 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-exclamation-triangle text-yellow-500"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800">Worker #007</div>
+                                    <div class="text-sm text-slate-500">Mike Smith</div>
+                                </div>
+                            </div>
+                            <div class="text-sm text-slate-500">Location: Sector C-08</div>
+                            <div class="text-sm text-slate-500">Status: <span class="text-yellow-500 font-medium">Elevated Heart Rate</span></div>
+                        </div>
+                        
+                        <div class="bg-white/60 p-4 rounded-xl border border-slate-100 fade-up" style="animation-delay: 0.7s">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-shield-alt text-green-500"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800">All Systems</div>
+                                    <div class="text-sm text-slate-500">Operational</div>
+                                </div>
+                            </div>
+                            <div class="text-sm text-slate-500">GPS Accuracy: ±3 meters</div>
+                            <div class="text-sm text-slate-500">Signal: <span class="text-green-500 font-medium">Strong</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Communication Section -->
+            <section id="communication" class="section hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="glass-card p-8 rounded-[32px] lg:col-span-2 fade-left">
+                        <h2 class="text-2xl font-semibold mb-6 text-slate-800 fade-up">Voice Communication Channel</h2>
+                        
+                        <!-- Voice Communication Panel -->
+                        <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 mb-6 border border-blue-100 relative overflow-hidden fade-up">
+                            <div class="flex flex-col items-center">
+                                <!-- WhatsApp/Audacity Style Voice Wave Display -->
+                                <div class="voice-wave-container mb-6 fade-up">
+                                    <div class="voice-wave">
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Voice Controls -->
+                                <div class="voice-controls">
+                                    <button class="voice-btn record" id="record-btn" title="Record Voice Message">
+                                        <i class="fas fa-microphone"></i>
+                                    </button>
+                                    
+                                    <button class="voice-btn stop" id="stop-btn" title="Stop Recording">
+                                        <i class="fas fa-stop"></i>
+                                    </button>
+                                    
+                                    <button class="voice-btn send" id="send-btn" title="Send Voice Message" disabled>
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="mt-4 text-sm text-slate-600 text-center fade-up">
+                                    <i class="fas fa-info-circle mr-2"></i>
+                                    Click microphone to record, then send
+                                </div>
+                                
+                                <!-- Recording Timer -->
+                                <div class="mt-4 text-lg font-medium text-slate-800 hidden" id="recording-timer">
+                                    Recording: <span id="timer-display">00:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Voice Messages History -->
+                        <h3 class="text-lg font-semibold mb-4 text-slate-800 fade-up">Recent Voice Messages</h3>
+                        <div class="space-y-4 h-64 overflow-y-auto p-2">
+                            <!-- Received Voice Message 1 -->
+                            <div class="voice-message-bubble received fade-up" style="animation-delay: 0.2s">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <i class="fas fa-user-tie text-blue-500"></i>
+                                    <span class="font-bold text-slate-800">Admin</span>
+                                    <span class="text-xs text-slate-400 ml-auto">10:30 AM</span>
+                                </div>
+                                <div class="voice-wave-container h-12 mb-2">
+                                    <div class="voice-wave">
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                    </div>
+                                </div>
+                                <div class="voice-info">
+                                    <span class="voice-duration">Duration: 12s</span>
+                                    <div class="flex gap-2">
+                                        <button class="voice-btn play small-play-btn" title="Play">
+                                            <i class="fas fa-play text-xs"></i>
+                                        </button>
+                                        <button class="voice-btn pause small-pause-btn" title="Pause" style="display: none;">
+                                            <i class="fas fa-pause text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Received Voice Message 2 -->
+                            <div class="voice-message-bubble fade-up" style="animation-delay: 0.4s">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <i class="fas fa-user-hard-hat text-green-500"></i>
+                                    <span class="font-bold text-slate-800">Worker #003</span>
+                                    <span class="text-xs text-slate-400 ml-auto">10:32 AM</span>
+                                </div>
+                                <div class="voice-wave-container h-12 mb-2">
+                                    <div class="voice-wave">
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                    </div>
+                                </div>
+                                <div class="voice-info">
+                                    <span class="voice-duration">Duration: 8s</span>
+                                    <div class="flex gap-2">
+                                        <button class="voice-btn play small-play-btn" title="Play">
+                                            <i class="fas fa-play text-xs"></i>
+                                        </button>
+                                        <button class="voice-btn pause small-pause-btn" title="Pause" style="display: none;">
+                                            <i class="fas fa-pause text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Received Voice Message 3 -->
+                            <div class="voice-message-bubble received fade-up" style="animation-delay: 0.6s">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <i class="fas fa-user-tie text-blue-500"></i>
+                                    <span class="font-bold text-slate-800">Admin</span>
+                                    <span class="text-xs text-slate-400 ml-auto">10:35 AM</span>
+                                </div>
+                                <div class="voice-wave-container h-12 mb-2">
+                                    <div class="voice-wave">
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                    </div>
+                                </div>
+                                <div class="voice-info">
+                                    <span class="voice-duration">Duration: 15s</span>
+                                    <div class="flex gap-2">
+                                        <button class="voice-btn play small-play-btn" title="Play">
+                                            <i class="fas fa-play text-xs"></i>
+                                        </button>
+                                        <button class="voice-btn pause small-pause-btn" title="Pause" style="display: none;">
+                                            <i class="fas fa-pause text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-[32px] fade-right">
+                        <h2 class="text-2xl font-semibold mb-6 text-slate-800 fade-up">Connected Users</h2>
+                        
+                        <div class="space-y-4 mb-8">
+                            <div class="connected-user fade-up" style="animation-delay: 0.2s">
+                                <div class="w-10 h-10 bg-gradient-to-r from-blue-100 to-blue-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user-tie text-blue-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="font-bold text-slate-800">Admin</div>
+                                    <div class="text-xs text-slate-500">Control Room</div>
+                                </div>
+                                <div class="user-status talking"></div>
+                            </div>
+                            
+                            <div class="connected-user fade-up" style="animation-delay: 0.4s">
+                                <div class="w-10 h-10 bg-gradient-to-r from-green-100 to-green-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-hard-hat text-green-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="font-bold text-slate-800">Worker #001</div>
+                                    <div class="text-xs text-slate-500">Sector A-05</div>
+                                </div>
+                                <div class="user-status"></div>
+                            </div>
+                            
+                            <div class="connected-user fade-up" style="animation-delay: 0.6s">
+                                <div class="w-10 h-10 bg-gradient-to-r from-green-100 to-green-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-hard-hat text-green-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="font-bold text-slate-800">Worker #003</div>
+                                    <div class="text-xs text-slate-500">Sector B-12</div>
+                                </div>
+                                <div class="user-status"></div>
+                            </div>
+                            
+                            <div class="connected-user fade-up" style="animation-delay: 0.8s">
+                                <div class="w-10 h-10 bg-gradient-to-r from-yellow-100 to-yellow-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-hard-hat text-yellow-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="font-bold text-slate-800">Worker #007</div>
+                                    <div class="text-xs text-slate-500">Sector C-08</div>
+                                </div>
+                                <div class="user-status talking"></div>
+                            </div>
+                            
+                            <div class="connected-user fade-up" style="animation-delay: 1s">
+                                <div class="w-10 h-10 bg-gradient-to-r from-green-100 to-green-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-hard-hat text-green-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="font-bold text-slate-800">Worker #009</div>
+                                    <div class="text-xs text-slate-500">Sector D-11</div>
+                                </div>
+                                <div class="user-status"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-white/60 rounded-xl border border-slate-100 fade-up" style="animation-delay: 1.2s">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-wifi text-green-500"></i>
+                                    <span class="text-slate-700">Voice Quality</span>
+                                </div>
+                                <span class="font-bold text-green-500">Excellent</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-white/60 rounded-xl border border-slate-100 fade-up" style="animation-delay: 1.4s">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-microphone-alt text-blue-500"></i>
+                                    <span class="text-slate-700">Input Level</span>
+                                </div>
+                                <span class="font-bold text-slate-800">75%</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-white/60 rounded-xl border border-slate-100 fade-up" style="animation-delay: 1.6s">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-volume-up text-purple-500"></i>
+                                    <span class="text-slate-700">Output Volume</span>
+                                </div>
+                                <span class="font-bold text-slate-800">60%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-xl fade-up" style="animation-delay: 1.8s">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="fas fa-info-circle text-blue-500"></i>
+                                <span class="font-bold text-slate-800">Voice Communication Active</span>
+                            </div>
+                            <div class="text-sm text-slate-600">5/12 users connected to voice channel</div>
+                            <div class="text-sm text-slate-600">Latency: <span id="comms-latency" class="font-medium">35ms</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Wall Cracks Section -->
+            <section id="cracks" class="section hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="glass-card p-8 rounded-[32px] lg:col-span-2 fade-left">
+                        <h2 class="text-2xl font-semibold mb-6 text-slate-800 fade-up">Wall Cracks Detection</h2>
+                        
+                        <div class="relative h-64 bg-slate-50 rounded-xl mb-6 overflow-hidden border border-slate-200">
+                            <!-- Wall Visualization -->
+                            <div class="absolute inset-4 bg-white rounded-lg border border-slate-200">
+                                <!-- Crack Lines -->
+                                <div class="crack-line fade-up" style="width: 80px; height: 2px; top: 40px; left: 50px; transform: rotate(45deg); animation-delay: 0.3s"></div>
+                                <div class="crack-line fade-up" style="width: 60px; height: 2px; top: 80px; left: 100px; transform: rotate(-20deg); animation-delay: 0.5s"></div>
+                                <div class="crack-line fade-up" style="width: 40px; height: 2px; top: 120px; left: 80px; transform: rotate(10deg); animation-delay: 0.7s"></div>
+                                <div class="crack-line fade-up" style="width: 100px; height: 2px; top: 160px; left: 40px; transform: rotate(-5deg); animation-delay: 0.9s"></div>
+                                <div class="crack-line fade-up" style="width: 50px; height: 2px; top: 200px; left: 120px; transform: rotate(30deg); animation-delay: 1.1s"></div>
+                            </div>
+                            
+                            <!-- Detection Points -->
+                            <div class="absolute w-3 h-3 bg-red-500 rounded-full fade-up" style="top: 40px; left: 50px; animation-delay: 0.4s"></div>
+                            <div class="absolute w-3 h-3 bg-red-500 rounded-full fade-up" style="top: 80px; left: 100px; animation-delay: 0.6s"></div>
+                            <div class="absolute w-3 h-3 bg-yellow-500 rounded-full fade-up" style="top: 120px; left: 80px; animation-delay: 0.8s"></div>
+                            <div class="absolute w-3 h-3 bg-red-500 rounded-full fade-up" style="top: 160px; left: 40px; animation-delay: 1s"></div>
+                            <div class="absolute w-3 h-3 bg-yellow-500 rounded-full fade-up" style="top: 200px; left: 120px; animation-delay: 1.2s"></div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="text-center p-5 bg-white/60 rounded-xl border border-slate-100 fade-up" style="animation-delay: 0.3s">
+                                <div class="text-3xl font-bold text-red-500" id="total-cracks">41</div>
+                                <div class="text-sm text-slate-500">Total Cracks</div>
+                            </div>
+                            
+                            <div class="text-center p-5 bg-white/60 rounded-xl border border-slate-100 fade-up" style="animation-delay: 0.5s">
+                                <div class="text-3xl font-bold text-yellow-500" id="active-cracks">2</div>
+                                <div class="text-sm text-slate-500">Active</div>
+                            </div>
+                            
+                            <div class="text-center p-5 bg-white/60 rounded-xl border border-slate-100 fade-up" style="animation-delay: 0.7s">
+                                <div class="text-3xl font-bold text-green-500" id="stable-cracks">3</div>
+                                <div class="text-sm text-slate-500">Stable</div>
+                            </div>
+                            
+                            <div class="text-center p-5 bg-white/60 rounded-xl border border-slate-100 fade-up" style="animation-delay: 0.9s">
+                                <div class="text-3xl font-bold text-slate-800" id="new-cracks">36</div>
+                                <div class="text-sm text-slate-500">New Today</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-[32px] fade-right">
+                        <h2 class="text-2xl font-semibold mb-6 text-slate-800 fade-up">Crack Monitoring Table</h2>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="text-sm text-slate-500 border-b border-slate-200">
+                                        <th class="pb-3 text-left font-medium fade-up">ID</th>
+                                        <th class="pb-3 text-left font-medium fade-up" style="animation-delay: 0.1s">Location</th>
+                                        <th class="pb-3 text-left font-medium fade-up" style="animation-delay: 0.2s">Size</th>
+                                        <th class="pb-3 text-left font-medium fade-up" style="animation-delay: 0.3s">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-slate-100 hover:bg-slate-50/50 transition-colors duration-200 fade-up" style="animation-delay: 0.3s">
+                                        <td class="py-3 text-slate-700">C-001</td>
+                                        <td class="py-3 text-slate-700">Sector B-12</td>
+                                        <td class="py-3 text-slate-700">8.2 cm</td>
+                                        <td class="py-3"><span class="status-badge status-danger">Critical</span></td>
+                                    </tr>
+                                    <tr class="border-b border-slate-100 hover:bg-slate-50/50 transition-colors duration-200 fade-up" style="animation-delay: 0.4s">
+                                        <td class="py-3 text-slate-700">C-002</td>
+                                        <td class="py-3 text-slate-700">Sector C-08</td>
+                                        <td class="py-3 text-slate-700">6.1 cm</td>
+                                        <td class="py-3"><span class="status-badge status-danger">Critical</span></td>
+                                    </tr>
+                                    <tr class="border-b border-slate-100 hover:bg-slate-50/50 transition-colors duration-200 fade-up" style="animation-delay: 0.5s">
+                                        <td class="py-3 text-slate-700">C-003</td>
+                                        <td class="py-3 text-slate-700">Sector A-05</td>
+                                        <td class="py-3 text-slate-700">4.3 cm</td>
+                                        <td class="py-3"><span class="status-badge status-warning">Warning</span></td>
+                                    </tr>
+                                    <tr class="border-b border-slate-100 hover:bg-slate-50/50 transition-colors duration-200 fade-up" style="animation-delay: 0.6s">
+                                        <td class="py-3 text-slate-700">C-004</td>
+                                        <td class="py-3 text-slate-700">Sector D-11</td>
+                                        <td class="py-3 text-slate-700">3.8 cm</td>
+                                        <td class="py-3"><span class="status-badge status-warning">Warning</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/50 transition-colors duration-200 fade-up" style="animation-delay: 0.7s">
+                                        <td class="py-3 text-slate-700">C-005</td>
+                                        <td class="py-3 text-slate-700">Sector B-09</td>
+                                        <td class="py-3 text-slate-700">2.1 cm</td>
+                                        <td class="py-3"><span class="status-badge status-safe">Stable</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-xl fade-up" style="animation-delay: 0.8s">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="fas fa-exclamation-triangle text-yellow-500"></i>
+                                <span class="font-bold text-slate-800">2 Critical Cracks Detected</span>
+                            </div>
+                            <div class="text-sm text-slate-600">Immediate inspection recommended for Sector B-12 and C-08</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="section hidden">
+                <div class="glass-card p-8 rounded-[32px] fade-in">
+                    <h2 class="text-2xl font-semibold mb-6 text-slate-800 fade-up">System Settings</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Network Settings -->
+                        <div>
+                            <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-slate-800 fade-up">
+                                <i class="fas fa-wifi text-blue-500"></i>
+                                Network Configuration
+                            </h3>
+                            
+                            <div class="space-y-4">
+                                <div class="bg-white/60 p-4 rounded-xl border border-slate-100 fade-up" style="animation-delay: 0.2s">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm text-slate-500">ESP32 IP Address</span>
+                                        <i class="fas fa-sync-alt text-blue-500 cursor-pointer hover:rotate-180 transition-transform"></i>
+                                    </div>
+                                    <div class="font-mono text-lg text-slate-800" id="esp-ip">192.168.1.100</div>
+                                </div>
+                                
+                                <div class="bg-white/60 p-4 rounded-xl border border-slate-100 fade-up" style="animation-delay: 0.4s">
+                                    <div class="text-sm text-slate-500 mb-2">Network Latency</div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="text-lg font-bold text-slate-800" id="settings-latency">30ms</div>
+                                        <div class="text-sm text-green-500 font-medium">Excellent</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-white/60 p-4 rounded-xl border border-slate-100 fade-up" style="animation-delay: 0.6s">
+                                    <div class="text-sm text-slate-500 mb-2">Signal Strength</div>
+                                    <div class="flex items-center gap-2">
+                                        <i class="fas fa-wifi text-green-500"></i>
+                                        <i class="fas fa-wifi text-green-500"></i>
+                                        <i class="fas fa-wifi text-green-500"></i>
+                                        <i class="fas fa-wifi text-slate-300"></i>
+                                        <span class="ml-auto font-bold text-slate-800">75%</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-white/60 p-4 rounded-xl border border-slate-100 fade-up" style="animation-delay: 0.8s">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm text-slate-500">Battery Level</span>
+                                        <span class="text-sm font-bold text-slate-800" id="battery-level">20%</span>
+                                    </div>
+                                    <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-red-500 progress-bar" style="width: 20%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Device Details -->
+                        <div>
+                            <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-slate-800 fade-up" style="animation-delay: 0.2s">
+                                <i class="fas fa-microchip text-green-500"></i>
+                                ESP32 Details
+                            </h3>
+                            
+                            <div class="bg-white/60 p-4 rounded-xl mb-4 border border-slate-100 fade-up" style="animation-delay: 0.3s">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="fade-up">
+                                        <div class="text-sm text-slate-500">Device ID</div>
+                                        <div class="font-mono text-slate-800">ESP32-MINER-001</div>
+                                    </div>
+                                    <div class="fade-up" style="animation-delay: 0.1s">
+                                        <div class="text-sm text-slate-500">Firmware</div>
+                                        <div class="font-mono text-slate-800">v2.1.4</div>
+                                    </div>
+                                    <div class="fade-up" style="animation-delay: 0.2s">
+                                        <div class="text-sm text-slate-500">Uptime</div>
+                                        <div class="font-mono text-slate-800">7d 14h</div>
+                                    </div>
+                                    <div class="fade-up" style="animation-delay: 0.3s">
+                                        <div class="text-sm text-slate-500">Last Reboot</div>
+                                        <div class="font-mono text-slate-800">2024-01-15</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-3 mb-6">
+                                <div class="flex items-center justify-between py-2 fade-up" style="animation-delay: 0.4s">
+                                    <span class="text-slate-700">Auto Refresh</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="auto-refresh" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex items-center justify-between py-2 fade-up" style="animation-delay: 0.5s">
+                                    <span class="text-slate-700">Live Updates</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="live-updates" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex items-center justify-between py-2 fade-up" style="animation-delay: 0.6s">
+                                    <span class="text-slate-700">Alert Notifications</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="alerts" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex items-center justify-between py-2 fade-up" style="animation-delay: 0.7s">
+                                    <span class="text-slate-700">Data Logging</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="logging" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <button class="w-full py-3 bg-blue-500 hover:bg-blue-600 rounded-xl font-medium text-white transition-all duration-300 shadow-sm hover:shadow fade-up" style="animation-delay: 0.8s">
+                                Save Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Footer note -->
+        <div class="mt-10 text-center text-slate-400 text-sm fade-in" style="animation-delay: 1s">
+            <p>Smart Mining IoT Dashboard v1.0 • Last Update: <span id="footer-last-update">Just now</span> • <span class="text-blue-500">Auto-refresh: Enabled</span></p>
+            <p class="mt-2">ESP32 Connected • All Systems Operational • <i class="fas fa-history text-blue-500 cursor-pointer hover:text-blue-600"></i> View History</p>
+        </div>
+    </div>
+
+    <script>
+        // Live time updating
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false 
+            });
+            const dateString = now.toLocaleDateString('en-US', { 
+                weekday: 'short',
+                month: 'short', 
+                day: 'numeric' 
+            });
+            
+            document.getElementById('live-time').innerHTML = `
+                <span class="font-medium">${dateString}</span> ${timeString}
+            `;
+            
+            // Update "last updated" text
+            const lastUpdated = document.getElementById('footer-last-update');
+            const lastUpdate = document.getElementById('last-update');
+            const minutes = now.getMinutes();
+            const hour = now.getHours();
+            
+            if (minutes === 0) {
+                const time = `${hour}:00`;
+                lastUpdated.textContent = time;
+                lastUpdate.textContent = time;
+            } else {
+                const time = `${hour}:${minutes.toString().padStart(2, '0')}`;
+                lastUpdated.textContent = time;
+                lastUpdate.textContent = time;
+            }
+        }
+        
+        // Initialize time and update every second
+        updateTime();
+        setInterval(updateTime, 1000);
+        
+        // Voice Communication Variables
+        let isRecording = false;
+        let recordingTimer = null;
+        let recordingDuration = 0;
+        let isPlayingMessage = false;
+        let currentPlayingMessage = null;
+        
+        // Voice Communication Functions
+        function startRecording() {
+            if (isRecording) return;
+            
+            isRecording = true;
+            recordingDuration = 0;
+            
+            // Update UI
+            const recordBtn = document.getElementById('record-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            const sendBtn = document.getElementById('send-btn');
+            const timerDisplay = document.getElementById('recording-timer');
+            
+            recordBtn.style.display = 'none';
+            stopBtn.style.display = 'flex';
+            sendBtn.disabled = true;
+            timerDisplay.classList.remove('hidden');
+            recordBtn.classList.add('active');
+            
+            // Start duration timer
+            recordingTimer = setInterval(() => {
+                recordingDuration++;
+                const minutes = Math.floor(recordingDuration / 60);
+                const seconds = recordingDuration % 60;
+                document.getElementById('timer-display').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    
+                // Enable send button after 2 seconds
+                if (recordingDuration >= 2) {
+                    sendBtn.disabled = false;
+                }
+            }, 1000);
+            
+            console.log('Recording started...');
+        }
+        
+        function stopRecording() {
+            if (!isRecording) return;
+            
+            isRecording = false;
+            
+            // Update UI
+            const recordBtn = document.getElementById('record-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            const timerDisplay = document.getElementById('recording-timer');
+            
+            recordBtn.style.display = 'flex';
+            stopBtn.style.display = 'none';
+            timerDisplay.classList.add('hidden');
+            recordBtn.classList.remove('active');
+            
+            // Clear timer
+            clearInterval(recordingTimer);
+            
+            console.log(`Recording stopped. Duration: ${recordingDuration}s`);
+        }
+        
+        function sendVoiceMessage() {
+            if (recordingDuration < 2) {
+                alert('Please record for at least 2 seconds!');
+                return;
+            }
+            
+            console.log(`Sending voice message (${recordingDuration}s)...`);
+            
+            // Simulate sending
+            const sendBtn = document.getElementById('send-btn');
+            const originalHTML = sendBtn.innerHTML;
+            const originalBg = sendBtn.style.background;
+            
+            sendBtn.innerHTML = '<i class="fas fa-check"></i>';
+            sendBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+            sendBtn.disabled = true;
+            
+            // Reset after 1.5 seconds
+            setTimeout(() => {
+                sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+                sendBtn.style.background = originalBg;
+                stopRecording();
+                
+                // Add message to history
+                addVoiceMessageToHistory('You', recordingDuration);
+                
+                alert('Voice message sent successfully!');
+            }, 1500);
+        }
+        
+        function addVoiceMessageToHistory(sender, duration) {
+            const historyContainer = document.querySelector('.voice-message-bubble:first-child').parentElement;
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'voice-message-bubble received fade-up';
+            messageDiv.innerHTML = `
+                <div class="flex items-center gap-2 mb-3">
+                    <i class="fas fa-user-tie text-blue-500"></i>
+                    <span class="font-bold text-slate-800">${sender}</span>
+                    <span class="text-xs text-slate-400 ml-auto">Just now</span>
+                </div>
+                <div class="voice-wave-container h-12 mb-2">
+                    <div class="voice-wave">
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                    </div>
+                </div>
+                <div class="voice-info">
+                    <span class="voice-duration">Duration: ${duration}s</span>
+                    <div class="flex gap-2">
+                        <button class="voice-btn play small-play-btn" title="Play">
+                            <i class="fas fa-play text-xs"></i>
+                        </button>
+                        <button class="voice-btn pause small-pause-btn" title="Pause" style="display: none;">
+                            <i class="fas fa-pause text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            historyContainer.insertBefore(messageDiv, historyContainer.firstChild);
+            
+            // Add event listeners to new buttons
+            const playBtn = messageDiv.querySelector('.small-play-btn');
+            const pauseBtn = messageDiv.querySelector('.small-pause-btn');
+            
+            playBtn.addEventListener('click', function() {
+                playVoiceMessage(this);
+            });
+            
+            pauseBtn.addEventListener('click', function() {
+                pauseVoiceMessage(this);
+            });
+        }
+        
+        function playVoiceMessage(button) {
+            if (isPlayingMessage) return;
+            
+            isPlayingMessage = true;
+            currentPlayingMessage = button;
+            
+            // Update UI
+            const playBtn = button;
+            const pauseBtn = button.parentElement.querySelector('.small-pause-btn');
+            const voiceWave = button.closest('.voice-message-bubble').querySelector('.voice-wave');
+            
+            playBtn.style.display = 'none';
+            pauseBtn.style.display = 'flex';
+            
+            // Start wave animation
+            const waveBars = voiceWave.querySelectorAll('.wave-bar');
+            waveBars.forEach(bar => {
+                bar.style.animation = 'waveBar 1.5s ease-in-out infinite';
+            });
+            
+            console.log('Playing voice message...');
+        }
+        
+        function pauseVoiceMessage(button) {
+            if (!isPlayingMessage) return;
+            
+            isPlayingMessage = false;
+            
+            // Update UI
+            const pauseBtn = button;
+            const playBtn = button.parentElement.querySelector('.small-play-btn');
+            const voiceWave = button.closest('.voice-message-bubble').querySelector('.voice-wave');
+            
+            playBtn.style.display = 'flex';
+            pauseBtn.style.display = 'none';
+            
+            // Stop wave animation
+            const waveBars = voiceWave.querySelectorAll('.wave-bar');
+            waveBars.forEach(bar => {
+                bar.style.animation = 'none';
+            });
+            
+            console.log('Voice message paused.');
+        }
+        
+        // Interactive navigation
+        document.addEventListener('DOMContentLoaded', function() {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const sections = document.querySelectorAll('.section');
+            
+            // Navigation functionality
+            navButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetSection = this.getAttribute('data-section');
+                    
+                    // Remove active state from all buttons
+                    navButtons.forEach(btn => {
+                        btn.classList.remove('bg-gradient-to-r', 'from-blue-50', 'to-indigo-50', 'text-blue-600', 'border', 'border-blue-100', 'font-semibold');
+                        btn.classList.add('text-slate-500', 'font-medium');
+                        btn.classList.remove('font-semibold');
+                    });
+                    
+                    // Add active state to clicked button
+                    this.classList.add('bg-gradient-to-r', 'from-blue-50', 'to-indigo-50', 'text-blue-600', 'border', 'border-blue-100', 'font-semibold');
+                    this.classList.remove('text-slate-500', 'font-medium');
+                    
+                    // Hide all sections
+                    sections.forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    // Show target section
+                    const targetElement = document.getElementById(targetSection);
+                    setTimeout(() => {
+                        targetElement.classList.add('active');
+                    }, 50);
+                    
+                    // Animate elements in the new section with correct animations
+                    setTimeout(() => {
+                        animateSectionElements(targetSection);
+                    }, 100);
+                    
+                    // Add click animation
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                    
+                    // Scroll to top of section
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+            
+            // Voice Communication Event Listeners
+            document.getElementById('record-btn').addEventListener('click', startRecording);
+            document.getElementById('stop-btn').addEventListener('click', stopRecording);
+            document.getElementById('send-btn').addEventListener('click', sendVoiceMessage);
+            
+            // Add event listeners to existing play/pause buttons
+            document.querySelectorAll('.small-play-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    playVoiceMessage(this);
+                });
+            });
+            
+            document.querySelectorAll('.small-pause-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    pauseVoiceMessage(this);
+                });
+            });
+            
+            // Add animation classes to elements
+            document.querySelectorAll('.fade-in, .fade-up, .fade-down, .fade-left, .fade-right, .bounce-in').forEach(el => {
+                el.style.opacity = '1';
+                el.style.transform = 'none';
+            });
+            
+            // Animate progress bars after a short delay
+            setTimeout(animateOnScroll, 500);
+            
+            // Animate gauge fills
+            const gaugeFills = document.querySelectorAll('.gauge-fill');
+            gaugeFills.forEach((gauge, index) => {
+                setTimeout(() => {
+                    gauge.style.transition = 'transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                }, 800 + (index * 300));
+            });
+            
+            // Add hover effects to all glass cards
+            document.querySelectorAll('.glass-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Initialize toggle switches
+            const toggleSwitches = document.querySelectorAll('input[type="checkbox"]');
+            toggleSwitches.forEach(switchEl => {
+                switchEl.addEventListener('change', function() {
+                    console.log(`${this.id}: ${this.checked ? 'Enabled' : 'Disabled'}`);
+                });
+            });
+            
+            // Simulate live data updates every 5 seconds
+            setInterval(updateMiningData, 5000);
+            
+            // Initialize with random data
+            updateMiningData();
+            
+            // Initialize animations for current section
+            animateSectionElements('dashboard');
+        });
+        
+        // Animate elements in a section
+        function animateSectionElements(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (!section) return;
+            
+            // Get all animatable elements in the section
+            const animatableElements = section.querySelectorAll('.fade-in, .fade-up, .fade-down, .fade-left, .fade-right, .bounce-in, .chart-bar, .progress-bar');
+            
+            // Reset and animate each element
+            animatableElements.forEach((el, index) => {
+                // Reset animation
+                const originalClasses = Array.from(el.classList);
+                const animationClasses = originalClasses.filter(cls => 
+                    cls.includes('fade-') || cls === 'bounce-in' || 
+                    cls === 'chart-bar' || cls === 'progress-bar'
+                );
+                
+                animationClasses.forEach(cls => {
+                    el.classList.remove(cls);
+                });
+                
+                // Trigger reflow
+                void el.offsetWidth;
+                
+                // Add animation classes back with delay
+                animationClasses.forEach(cls => {
+                    el.classList.add(cls);
+                });
+                
+                // Set individual delays
+                const delay = index * 0.1;
+                el.style.animationDelay = `${delay}s`;
+                
+                // Apply animation
+                setTimeout(() => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'none';
+                    
+                    // Special handling for progress bars
+                    if (el.classList.contains('progress-bar')) {
+                        const width = el.style.width || '100%';
+                        el.style.width = width;
+                    }
+                    
+                    // Special handling for chart bars
+                    if (el.classList.contains('chart-bar')) {
+                        el.style.animation = 'growBar 1.5s ease-out forwards';
+                    }
+                }, delay * 1000);
+            });
+        }
+        
+        // Simulate live mining data updates
+        function updateMiningData() {
+            // Update safe percentage
+            const safeElement = document.getElementById('safe-percentage');
+            let safe = parseInt(safeElement.textContent);
+            safe = Math.max(85, Math.min(99, safe + (Math.random() > 0.5 ? 1 : -1)));
+            safeElement.textContent = `${safe}%`;
+            
+            // Update gauge fill for worker health
+            const healthGauge = document.querySelector('.gauge-fill.border-t-\[#3B82F6\]');
+            const healthRotation = 45 + (safe - 85) * 2.5;
+            if (healthGauge) healthGauge.style.transform = `rotate(${healthRotation}deg)`;
+            
+            // Update gas level
+            const gasElement = document.getElementById('gas-level');
+            let gas = parseInt(gasElement.textContent);
+            gas = Math.max(400, Math.min(600, gas + (Math.random() > 0.5 ? 10 : -10)));
+            gasElement.textContent = gas;
+            
+            // Update gas gauge
+            const gasGauge = document.querySelector('.gauge-fill.border-t-\[#F59E0B\]');
+            const gasRotation = 45 + ((gas - 400) / 200) * 90;
+            if (gasGauge) gasGauge.style.transform = `rotate(${gasRotation}deg)`;
+            
+            // Update temperature
+            const tempElement = document.getElementById('temp-value');
+            const detailedTempElement = document.getElementById('detailed-temp');
+            const mineTempElement = document.getElementById('mine-temp');
+            let temp = parseFloat(tempElement.textContent.replace('°', ''));
+            temp = Math.max(20, Math.min(28, temp + (Math.random() - 0.5) * 0.5));
+            tempElement.textContent = `${Math.round(temp)}°`;
+            detailedTempElement.textContent = temp.toFixed(1);
+            mineTempElement.textContent = `${temp.toFixed(1)}°C`;
+            
+            // Update oxygen
+            const oxygenElement = document.getElementById('oxygen-value');
+            const oxygenDetailedElement = document.getElementById('oxygen-detailed');
+            let oxygen = parseFloat(oxygenElement.textContent.replace('%', ''));
+            oxygen = Math.max(20.5, Math.min(22.0, oxygen + (Math.random() - 0.5) * 0.1));
+            oxygenElement.textContent = `${oxygen.toFixed(1)}%`;
+            oxygenDetailedElement.textContent = `${oxygen.toFixed(1)}%`;
+            
+            // Update humidity
+            const humidityElement = document.getElementById('humidity-value');
+            const detailedHumidityElement = document.getElementById('detailed-humidity');
+            let humidity = parseInt(humidityElement.textContent.replace('%', ''));
+            humidity = Math.max(50, Math.min(80, humidity + (Math.random() > 0.5 ? 1 : -1)));
+            humidityElement.textContent = `${humidity}%`;
+            detailedHumidityElement.textContent = `${humidity}%`;
+            
+            // Update BPM
+            const bpmElement = document.getElementById('bpm-value');
+            let bpm = parseInt(bpmElement.textContent);
+            bpm = Math.max(60, Math.min(100, bpm + (Math.random() > 0.5 ? 1 : -1)));
+            bpmElement.innerHTML = `${bpm} <span class="text-xs font-normal opacity-50 ml-2">BPM</span>`;
+            
+            // Update active workers
+            const workersElement = document.getElementById('active-workers');
+            let workers = parseInt(workersElement.textContent);
+            workers = Math.max(10, Math.min(12, workers));
+            workersElement.textContent = workers;
+            
+            // Update warning count
+            const warningElement = document.getElementById('warning-count');
+            let warnings = parseInt(warningElement.textContent);
+            warnings = Math.random() > 0.8 ? 2 : 1;
+            warningElement.textContent = warnings;
+            
+            // Update crack counts
+            const crackElement = document.getElementById('crack-count');
+            const totalCracksElement = document.getElementById('total-cracks');
+            const activeCracksElement = document.getElementById('active-cracks');
+            const stableCracksElement = document.getElementById('stable-cracks');
+            const newCracksElement = document.getElementById('new-cracks');
+            
+            let cracks = parseInt(crackElement.textContent);
+            cracks = Math.max(4, Math.min(6, cracks + (Math.random() > 0.9 ? 1 : 0)));
+            crackElement.textContent = cracks;
+            
+            // Update all crack metrics
+            totalCracksElement.textContent = Math.floor(Math.random() * 10) + 40;
+            activeCracksElement.textContent = Math.random() > 0.5 ? 2 : 3;
+            stableCracksElement.textContent = Math.random() > 0.5 ? 3 : 4;
+            newCracksElement.textContent = Math.floor(Math.random() * 10) + 30;
+            
+            // Update CO level
+            const coElement = document.getElementById('co-value');
+            const coLevelElement = document.getElementById('co-level');
+            let co = parseInt(coElement.textContent.replace(' ppm', ''));
+            co = Math.max(15, Math.min(35, co + (Math.random() > 0.5 ? 1 : -1)));
+            coElement.textContent = `${co} ppm`;
+            coLevelElement.textContent = `${co} ppm`;
+            
+            // Update methane
+            const methaneElement = document.getElementById('methane-value');
+            let methane = parseInt(methaneElement.textContent.replace(' ppm', ''));
+            methane = Math.max(400, Math.min(600, methane + (Math.random() > 0.5 ? 10 : -10)));
+            methaneElement.textContent = `${methane} ppm`;
+            
+            // Update airflow
+            const airflowElement = document.getElementById('airflow-value');
+            const airflowValueElement = document.getElementById('airflow');
+            let airflow = parseFloat(airflowElement.textContent);
+            airflow = Math.max(1.5, Math.min(3.5, airflow + (Math.random() - 0.5) * 0.2));
+            airflowElement.textContent = airflow.toFixed(1);
+            airflowValueElement.textContent = `${airflow.toFixed(1)} m/s`;
+            
+            // Update pressure
+            const pressureElement = document.getElementById('pressure-value');
+            const pressureValueElement = document.getElementById('pressure');
+            let pressure = parseInt(pressureElement.textContent);
+            pressure = Math.max(1005, Math.min(1020, pressure + (Math.random() > 0.5 ? 1 : -1)));
+            pressureElement.textContent = pressure;
+            pressureValueElement.textContent = `${pressure} hPa`;
+            
+            // Update network latency
+            const networkLatencyElement = document.getElementById('network-latency');
+            const commsLatencyElement = document.getElementById('comms-latency');
+            const settingsLatencyElement = document.getElementById('settings-latency');
+            let latency = Math.floor(Math.random() * 20) + 25;
+            networkLatencyElement.textContent = `${latency}ms`;
+            commsLatencyElement.textContent = `${latency}ms`;
+            settingsLatencyElement.textContent = `${latency}ms`;
+            
+            // Update battery level
+            const batteryElement = document.getElementById('battery-level');
+            let battery = parseInt(batteryElement.textContent);
+            if (battery > 5) {
+                battery = Math.max(5, battery - 0.5);
+                batteryElement.textContent = `${Math.floor(battery)}%`;
+                const batteryBar = document.querySelector('.bg-red-500.progress-bar');
+                if (batteryBar) batteryBar.style.width = `${battery}%`;
+            }
+            
+            // Update connection status
+            const statusElement = document.getElementById('connection-status');
+            if (Math.random() > 0.97) {
+                statusElement.classList.remove('bg-green-500');
+                statusElement.classList.add('bg-red-500');
+                document.getElementById('ip-address').textContent = 'Disconnected';
+            } else {
+                statusElement.classList.remove('bg-red-500');
+                statusElement.classList.add('bg-green-500');
+                document.getElementById('ip-address').textContent = '192.168.1.100';
+            }
+            
+            // Update time
+            updateTime();
+        }
+        
+        // Animate progress bars on scroll
+        function animateOnScroll() {
+            const progressBars = document.querySelectorAll('.progress-bar');
+            const chartBars = document.querySelectorAll('.chart-bar');
+            
+            progressBars.forEach(bar => {
+                const width = bar.style.width || '100%';
+                bar.style.width = width;
+            });
+            
+            // Trigger chart bar animations
+            chartBars.forEach((bar, index) => {
+                setTimeout(() => {
+                    bar.style.animation = 'growBar 1.5s ease-out forwards';
+                }, index * 200);
+            });
+        }
+        
+        // Animate on scroll
+        window.addEventListener('scroll', animateOnScroll);
+        
+        // Initialize animations on page load
+        window.addEventListener('load', animateOnScroll);
+    </script>
+</body>
+
+</html>
